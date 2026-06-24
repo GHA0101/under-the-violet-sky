@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour Toi — Un poème d'amour</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --violet: #7c3aed;
+    --violet-deep: #4c1d95;
+    --violet-light: #a78bfa;
+    --rose: #f9a8d4;
+    --rose-deep: #f472b6;
+    --creme: #fff7fb;
+    --text: #2e1065;
+    --text-muted: #6b21a8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--creme);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- Particules flottantes ---- */
+  .petals {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .petal {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50% 0 50% 0;
+    opacity: 0;
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ---- Hero ---- */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    z-index: 1;
+  }
+
+  /* Grande forme coeur en arrière-plan */
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: min(520px, 90vw);
+    height: min(520px, 90vw);
+    background: radial-gradient(ellipse at center, rgba(124,58,237,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1;
+    color: var(--violet);
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-hearts {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 1.5rem 0 2.5rem;
+  }
+
+  .h-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rose-deep); }
+  .h-dot.large { width: 10px; height: 10px; background: var(--violet); }
+
+  /* Scroll hint */
+  .scroll-hint {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+
+  .scroll-hint span { font-size: 1.2rem; }
+
+  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 0.8; } }
+
+  /* ---- Poème ---- */
+  .poem-section {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+
+  .stanza {
+    margin-bottom: 3.5rem;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .stanza.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stanza-number {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--violet-light);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .verse {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.15rem, 3vw, 1.45rem);
+    font-weight: 300;
+    line-height: 1.85;
+    color: var(--text);
+  }
+
+  .verse em {
+    font-style: italic;
+    color: var(--violet);
+  }
+
+  /* Séparateur décoratif entre strophes */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 auto 3.5rem;
+    width: fit-content;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.2s;
+  }
+
+  .divider.visible { opacity: 1; }
+  .divider-line { width: 60px; height: 1px; background: var(--rose); }
+  .divider-heart { color: var(--rose-deep); font-size: 1rem; }
+
+  /* ---- Vers final ---- */
+  .final-verse {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(124,58,237,0.06) 50%, transparent 100%);
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .final-verse.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .final-verse p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--violet);
+    line-height: 1.6;
+    max-width: 560px;
+    margin: 0 auto 2rem;
+  }
+
+  .heart-cluster {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    align-items: flex-end;
+    font-size: 1rem;
+    margin-top: 1rem;
+  }
+
+  .heart-cluster .h1 { color: var(--rose); font-size: 1.2rem; }
+  .heart-cluster .h2 { color: var(--rose-deep); font-size: 1.7rem; }
+  .heart-cluster .h3 { color: var(--violet); font-size: 1.4rem; }
+
+  /* ---- Footer ---- */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 3rem 2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0.45;
+  }
+
+  /* Bande violet en haut */
+  .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--violet-deep), var(--violet), var(--rose-deep), var(--rose));
+    z-index: 100;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stanza, .divider, .final-verse { transition: none; opacity: 1; transform: none; }
+    .petal { animation: none; }
+    .scroll-hint { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+
+<!-- Pétales animées -->
+<div class="petals" id="petals"></div>
+
+<!-- Hero -->
+<section class="hero">
+  <p class="eyebrow">Un poème pour toi</p>
+  <h1 class="hero-title">Pour Toi</h1>
+  <div class="hero-hearts">
+    <div class="h-dot"></div>
+    <div class="h-dot large"></div>
+    <div class="h-dot"></div>
+  </div>
+  <div class="scroll-hint">
+    <span>↓</span>
+    lire le poème
+  </div>
+</section>
+
+<!-- Poème -->
+<main class="poem-section">
+
+  <div class="stanza" data-stanza>
+    <span class="stanza-number">I</span>
+    <p class="verse">
+      Il y a des mots que je garde au creux de moi,<br>
+      des mots qui brûlent doucement, comme une flamme<br>
+      qui refuse de s'éteindre <em>même dans le froid.</em><br>
+      Tu es ce feu-là. Tu es ce calme. Tu es cette âme.
+    </p>
+  </div>
+
+  <div class="divider" data-divider>
+    <div class="divider-line"></div>
+    <span class="divider-heart">♥</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="stanza" data-stanza>
+    <span class="stanza-number">II</span>
+    <p class="verse">
+      Tu es spéciale d'une façon que je n'arrive pas<br>
+      à expliquer avec des syllabes ordinaires <br>
+      tu transformes les instants les plus banals<br>
+      en quelque chose qui ressemble <em>à l'extraordinaire.</em>
+    </p>
+  </div>
+
+  <div class="divider" data-divider>
+    <div class="divider-line"></div>
+    <span class="divider-heart">♥</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="stanza" data-stanza>
+    <span class="stanza-number">III</span>
+    <p class="verse">
+      J'ai hâte de te retrouver, de te serrer fort,<br>
+      de sentir que le monde enfin reprend sa place.<br>
+      Dans mes bras, tu seras <em>en sécurité, en accord,</em><br>
+      et moi, je serai enfin comblé par ta présence.
+    </p>
+  </div>
+
+</main>
+
+<!-- Vers final -->
+<section class="final-verse" data-final>
+  <p>Je t'aime, vraiment, profondément, pour toujours.</p>
+  <div class="heart-cluster">
+    <span class="h1">♥</span>
+    <span class="h2">♥</span>
+    <span class="h3">♥</span>
+  </div>
+</section>
+
+<footer>
+  Écrit avec amour &nbsp;·&nbsp; pour toi, rien que pour toi
+</footer>
+
+<script>
+  /* Pétales */
+  const petalsEl = document.getElementById('petals');
+  const colors = ['#f9a8d4','#c084fc','#a78bfa','#f472b6','#ddd6fe'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${4 + Math.random() * 7}px;
+      height: ${4 + Math.random() * 7}px;
+      animation-duration: ${7 + Math.random() * 12}s;
+      animation-delay: ${Math.random() * 12}s;
+      border-radius: ${Math.random() > 0.5 ? '50% 0 50% 0' : '0 50% 0 50%'};
+      opacity: 0;
+    `;
+    petalsEl.appendChild(p);
+  }
+
+  /* Scroll reveal */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('[data-stanza], [data-divider], [data-final]').forEach(el => {
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
